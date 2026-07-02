@@ -1,0 +1,114 @@
+from scoring import *
+
+
+def rank_candidates(
+
+        profiles,
+
+        search_results,
+
+        job_requirements
+
+):
+
+    ranked = []
+
+    required_skills = job_requirements.get(
+
+        "must_have_skills",
+
+        []
+
+    )
+
+    required_exp = job_requirements.get(
+
+        "minimum_experience",
+
+        0
+
+    )
+
+    for result in search_results:
+
+        profile = profiles[result["candidate_id"]]
+
+        semantic = result["semantic_score"]
+
+        skill = skill_score(
+
+            profile["skills"],
+
+            required_skills
+
+        )
+
+        exp = experience_score(
+
+            profile["experience"],
+
+            required_exp
+
+        )
+
+        edu = education_score(
+
+            profile["education"]
+
+        )
+
+        behavior = signal_score(
+
+            profile["signals"]
+
+        )
+
+        final = final_weighted_score(
+
+            semantic,
+
+            skill,
+
+            exp,
+
+            edu,
+
+            behavior
+
+        )
+
+        ranked.append({
+
+            "candidate_id": profile["candidate_id"],
+
+            "name": profile["name"],
+
+            "headline": profile["headline"],
+
+            "experience": profile["experience"],
+
+            "skills": profile["skills"],
+
+            "semantic": semantic,
+
+            "skill_score": skill,
+
+            "experience_score": exp,
+
+            "behavior_score": behavior,
+
+            "education_score": edu,
+
+            "final_score": final
+
+        })
+
+    ranked.sort(
+
+        key=lambda x: x["final_score"],
+
+        reverse=True
+
+    )
+
+    return ranked

@@ -1,0 +1,18 @@
+import json
+
+from config import CANDIDATE_DATA
+
+
+def load_candidates():
+
+    candidates = []
+
+    with open(CANDIDATE_DATA, "r", encoding="utf-8") as file:
+
+        for line in file:
+
+            if line.strip():
+
+                candidates.append(json.loads(line))
+
+    return candidates

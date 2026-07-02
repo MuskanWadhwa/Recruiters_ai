@@ -1,0 +1,110 @@
+import math
+
+
+def normalize(value, max_value):
+
+    if max_value == 0:
+        return 0
+
+    return min(value / max_value, 1.0)
+
+
+def experience_score(candidate_exp, required_exp):
+
+    if required_exp == 0:
+        return 1.0
+
+    return min(candidate_exp / required_exp, 1.2)
+
+
+def skill_score(candidate_skills, required_skills):
+
+    if len(required_skills) == 0:
+        return 0
+
+    candidate = set([s.lower() for s in candidate_skills])
+
+    required = set([s.lower() for s in required_skills])
+
+    overlap = len(candidate & required)
+
+    return overlap / len(required)
+
+
+def signal_score(signals):
+
+    score = 0
+
+    weights = {
+
+        "github_activity_score": 10,
+
+        "recruiter_response_rate": 15,
+
+        "interview_completion_rate": 15,
+
+        "profile_completeness": 10,
+
+        "certification_score": 10,
+
+        "open_source_score": 10,
+
+        "assessment_score": 15,
+
+        "learning_score": 10,
+
+        "promotion_score": 5
+
+    }
+
+    for key, weight in weights.items():
+
+        value = signals.get(key, 0)
+
+        if isinstance(value, bool):
+
+            value = 1 if value else 0
+
+        score += weight * normalize(float(value), 100)
+
+    return score / 100
+
+
+def education_score(education):
+
+    if len(education) == 0:
+
+        return 0
+
+    return 1
+
+
+def final_weighted_score(
+
+        semantic,
+
+        skill,
+
+        experience,
+
+        education,
+
+        behavior
+
+):
+
+    score = (
+
+        semantic * 0.45 +
+
+        skill * 0.25 +
+
+        experience * 0.15 +
+
+        education * 0.05 +
+
+        behavior * 0.10
+
+    )
+
+    return round(score, 4)
